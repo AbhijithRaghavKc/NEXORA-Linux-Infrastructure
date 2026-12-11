@@ -1,0 +1,34 @@
+# Sensitive information
+.env
+.env.*
+*.pem
+*.key
+*.ppk
+credentials*
+secrets*
+
+# Password and backup files
+*.sql
+*.sql.gz
+*.bak
+*.dump
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Virtual environments
+venv/
+.venv/
+
+# Git
+.git/
