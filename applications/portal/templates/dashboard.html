@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | NEXORA Technologies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">N</div>
+            <div>
+                <h2>NEXORA</h2>
+                <span>TECHNOLOGIES</span>
+            </div>
+        </div>
+
+        <nav>
+            <p class="nav-heading">WORKSPACE</p>
+            <a href="/dashboard" class="nav-link active">▦ Dashboard</a>
+            <a href="#" class="nav-link">▣ My Department</a>
+            <a href="#" class="nav-link">▤ Documents</a>
+
+            <p class="nav-heading">ACCOUNT</p>
+            <a href="#" class="nav-link">◉ My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span>Enterprise Portal</span>
+            <small>Version 1.0</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to your NEXORA workspace.</p>
+            </div>
+
+            <div class="user-info">
+                <div class="user-avatar">N</div>
+                <div>
+                    <strong id="userName">Loading...</strong>
+                    <small id="userRole">Employee</small>
+                </div>
+                <button id="logoutButton">Logout</button>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <span>EMPLOYEE WORKSPACE</span>
+                <h2>Welcome back, <span id="welcomeName">there</span>.</h2>
+                <p>Your central workspace for company information and resources.</p>
+            </div>
+            <div class="welcome-icon">N</div>
+        </section>
+
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span>YOUR DEPARTMENT</span>
+                <h2 id="departmentName">Loading...</h2>
+                <p>Department assignment</p>
+            </article>
+
+            <article class="stat-card">
+                <span>ACCOUNT ROLE</span>
+                <h2 id="accountRole">Loading...</h2>
+                <p>Access level</p>
+            </article>
+
+            <article class="stat-card">
+                <span>ACCOUNT STATUS</span>
+                <h2 class="status-online">● Active</h2>
+                <p>Authentication status</p>
+            </article>
+
+        </section>
+
+        <section class="content-panel">
+            <div class="panel-heading">
+                <h2>Quick Access</h2>
+                <p>Your workspace resources</p>
+            </div>
+
+            <div class="quick-access-grid">
+                <div class="quick-card">
+                    <h3>My Department</h3>
+                    <p>Access your department workspace.</p>
+                </div>
+
+                <div class="quick-card">
+                    <h3>Company Documents</h3>
+                    <p>View documents available to your account.</p>
+                </div>
+
+                <div class="quick-card">
+                    <h3>My Profile</h3>
+                    <p>View your employee account information.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            © 2026 NEXORA Technologies · Internal Enterprise Portal
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>

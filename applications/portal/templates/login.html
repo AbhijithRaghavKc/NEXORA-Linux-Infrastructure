@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | NEXORA Technologies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+    <main class="login-container">
+
+        <section class="login-brand">
+            <div class="brand-logo">N</div>
+            <h1>NEXORA</h1>
+            <p>TECHNOLOGIES</p>
+            <span>Enterprise Infrastructure Portal</span>
+        </section>
+
+        <section class="login-card">
+            <h2>Welcome back</h2>
+            <p class="login-subtitle">Sign in to access your workspace.</p>
+
+            <form id="loginForm">
+
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <div id="loginError" class="login-error"></div>
+
+                <button type="submit" id="loginButton">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                Authorized personnel only
+            </div>
+        </section>
+
+        <footer>
+            © 2026 NEXORA Technologies
+        </footer>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
