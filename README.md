@@ -15,6 +15,7 @@ The project demonstrates practical Linux system administration, infrastructure m
 | AlmaLinux 9 | Server operating system |
 | Bash | Administrative automation |
 | Apache / Nginx | Web services |
+| Flask / Gunicorn | Web application |
 | MySQL | Database management |
 | Nagios Core | Infrastructure monitoring |
 | SSH | Remote administration |
@@ -42,15 +43,24 @@ The lab uses representative Linux accounts rather than creating all 100 employee
 |---|---|---|
 | 1 | Infrastructure Discovery and Design | Complete |
 | 2 | User, Group and Access Management | Complete |
-| 3 | Storage Management | Planned |
-| 4 | Networking and SSH | Planned |
-| 5 | Web and Database Infrastructure | Planned |
-| 6 | Security Hardening | Planned |
-| 7 | Logging and Monitoring | Planned |
+| 3 | Storage Management | Complete |
+| 4 | Networking and SSH Administration | Complete |
+| 5 | Enterprise Web Infrastructure | Complete |
+| 6 | Security Hardening | In Progress |
+| 7 | Logging, Auditing and Monitoring | Planned |
 | 8 | Bash and Cron Automation | Planned |
 | 9 | Backup and Recovery | Planned |
-| 10 | Incident Management | Planned |
+| 10 | Incident Management and Troubleshooting | Planned |
 | 11 | Documentation and Portfolio | In Progress |
+
+## Phase Documentation
+
+Detailed implementation notes and verification results are maintained in the documentation directory.
+
+- [Phase 2 – User, Group and Access Management](documentation/phase-2-user-group-access-management.md)
+- [Phase 3 – Storage Management](documentation/phase-3-storage-management.md)
+- [Phase 4 – Networking and SSH Administration](documentation/phase-4-networking-ssh-administration.md)
+- [Phase 5 – Enterprise Web Infrastructure](documentation/phase-5-enterprise-web-infrastructure.md)
 
 ## Phase 1 – Infrastructure Design
 
@@ -69,6 +79,37 @@ The lab uses representative Linux accounts rather than creating all 100 employee
 - Tested departmental isolation.
 - Tested cross-department collaboration.
 - Verified unauthorised access prevention.
+
+## Phase 3 – Storage Management
+
+- Implemented additional virtual disk storage.
+- Created and formatted partitions using XFS.
+- Configured persistent mounting.
+- Updated `/etc/fstab`.
+- Verified mounted storage.
+
+## Phase 4 – Networking and SSH Administration
+
+- Inspected network interfaces and routing.
+- Verified DNS resolution and external connectivity.
+- Configured and tested SSH remote administration.
+- Verified public-key authentication.
+- Inspected firewall zones and rules.
+- Tested remote Apache connectivity.
+
+## Phase 5 – Enterprise Web Infrastructure
+
+- Integrated a Flask-based departmental document portal.
+- Configured Nginx and Gunicorn.
+- Implemented five independent departmental workers.
+- Created dedicated Linux worker accounts and IPC groups.
+- Implemented Unix domain socket communication.
+- Configured systemd worker services and security hardening.
+- Implemented departmental document listing, upload and download.
+- Added department-based access controls.
+- Implemented IT Admin department switching.
+- Tested departmental isolation and document operations.
+- Committed and pushed the implementation to GitHub.
 
 ## Planned Corporate Scenarios
 
