@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents | NEXORA Technologies</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">N</div>
+            <div>
+                <h2>NEXORA</h2>
+                <span>TECHNOLOGIES</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-heading">WORKSPACE</p>
+            <a href="/dashboard" class="nav-link">▦ Dashboard</a>
+            <a href="#" class="nav-link">▣ My Department</a>
+            <a href="/documents" class="nav-link active">▤ Documents</a>
+
+            <p class="nav-heading">ACCOUNT</p>
+            <a href="#" class="nav-link">◉ My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span>Enterprise Portal</span>
+            <small>Version 1.0</small>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div>
+                <h2>Document Management</h2>
+                <p>Manage your department documents securely.</p>
+            </div>
+
+            <div class="topbar-user">
+                <span id="userName">Loading...</span>
+                <button id="logoutButton" class="logout-button">Logout</button>
+            </div>
+        </header>
+
+        <section class="welcome-banner">
+            <div>
+                <p class="banner-label">DOCUMENT WORKSPACE</p>
+                <h1>Company Documents</h1>
+                <p>Access and manage authorised department files.</p>
+            </div>
+        </section>
+
+        <section class="quick-access-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Department Documents</h2>
+                    <p id="departmentLabel">Loading department...</p>
+
+                    <div id="adminDepartmentControl" style="display:none; margin-top:12px;">
+                        <label for="departmentSelector">View Department: </label>
+
+                        <select id="departmentSelector">
+                            <option value="HR">HR</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Management">Management</option>
+                            <option value="IT">IT</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-card">
+
+                <div class="document-toolbar">
+                    <div>
+                        <h3>Available Files</h3>
+                        <p>Documents accessible to your account.</p>
+                    </div>
+
+                    <button id="uploadButton" class="primary-button">
+                        + Upload Document
+                    </button>
+                </div>
+
+                <div id="uploadArea" style="display:none; margin-top:20px;">
+                    <input type="file" id="fileInput">
+
+                    <button id="submitUpload" class="primary-button">
+                        Upload
+                    </button>
+
+                    <button id="cancelUpload" class="logout-button">
+                        Cancel
+                    </button>
+                </div>
+
+                <p id="documentMessage"></p>
+
+                <div class="document-table-wrapper">
+                    <table class="document-table">
+                        <thead>
+                            <tr>
+                                <th>File Name</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="documentList">
+                            <tr>
+                                <td colspan="2">Loading documents...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='js/documents.js') }}"></script>
+
+</body>
+</html>

@@ -1,8 +1,10 @@
 import os
 import pymysql
-from flask import Flask, jsonify, request, session, render_template, redirect, url_for
-from flask import Flask, jsonify, request, session
-
+import socket
+import json
+import base64
+from io import BytesIO
+from flask import Flask, jsonify, request, session, render_template, redirect, url_for, send_file
 from werkzeug.security import check_password_hash
 
 from functools import wraps
@@ -63,8 +65,731 @@ def get_db_connection():
         cursorclass=pymysql.cursors.DictCursor,
         charset="utf8mb4"
     )
+# Communicate with the HR department file worker
+HR_WORKER_SOCKET = "/run/nexora-hr/worker.sock"
+
+def hr_worker_request(payload):
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as worker:
+            worker.settimeout(10)
+            worker.connect(HR_WORKER_SOCKET)
+
+            message = json.dumps(payload).encode("utf-8") + b"\n"
+            worker.sendall(message)
+
+            response = bytearray()
+
+            while b"\n" not in response:
+                chunk = worker.recv(65536)
+
+                if not chunk:
+                    raise ConnectionError("HR worker closed the connection")
+
+                response.extend(chunk)
+
+                if len(response) > 7 * 1024 * 1024:
+                    raise ValueError("HR worker response too large")
+
+            return json.loads(response.split(b"\n", 1)[0].decode("utf-8"))
+
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception("HR worker communication failed")
+        return {
+            "status": "error",
+            "message": "HR file service is currently unavailable"
+        }
+# Check whether the logged-in user can access HR files
+def hr_access_required():
+    if "user_id" not in session:
+        return False, (jsonify({
+            "status": "error",
+            "message": "Authentication required"
+        }), 401)
+
+    if session.get("department_name") != "HR" and session.get("role") != "it_admin":
+        return False, (jsonify({
+            "status": "error",
+            "message": "Access denied"
+        }), 403)
+
+    return True, None
+# List HR department documents
+@app.route("/api/hr/files", methods=["GET"])
+def list_hr_files():
+    allowed, error = hr_access_required()
+
+    if not allowed:
+        return error
+
+    result = hr_worker_request({
+        "operation": "list"
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 503
+
+    return jsonify(result), 200
+# Download an HR department document
+@app.route("/api/hr/files/<filename>", methods=["GET"])
+def download_hr_file(filename):
+    allowed, error = hr_access_required()
+
+    if not allowed:
+        return error
+
+    result = hr_worker_request({
+        "operation": "download",
+        "filename": filename
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 404
+
+    try:
+        file_data = base64.b64decode(result["content"], validate=True)
+
+        return send_file(
+            BytesIO(file_data),
+            as_attachment=True,
+            download_name=filename
+        )
+
+    except (ValueError, KeyError):
+        app.logger.exception("Invalid HR file response")
+        return jsonify({
+            "status": "error",
+            "message": "Unable to process requested document"
+        }), 500
+# Upload an HR department document
+@app.route("/api/hr/files", methods=["POST"])
+def upload_hr_file():
+    allowed, error = hr_access_required()
+
+    if not allowed:
+        return error
+
+    data = request.get_json(silent=True) or {}
+
+    filename = data.get("filename")
+    content = data.get("content")
+
+    if not filename or not content:
+        return jsonify({
+            "status": "error",
+            "message": "Filename and file content are required"
+        }), 400
+
+    if not isinstance(filename, str) or not isinstance(content, str):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid upload data"
+        }), 400
+
+    if len(content) > 7 * 1024 * 1024:
+        return jsonify({
+            "status": "error",
+            "message": "Upload exceeds the allowed size"
+        }), 413
+
+    result = hr_worker_request({
+        "operation": "upload",
+        "filename": filename,
+        "content": content
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 400
+
+    return jsonify(result), 201
+# ==========================================
+# FINANCE DEPARTMENT FILE WORKER
+# ==========================================
+
+FINANCE_WORKER_SOCKET = "/run/nexora-finance/worker.sock"
 
 
+# Communicate with the Finance department file worker
+def finance_worker_request(payload):
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as worker:
+            worker.settimeout(10)
+            worker.connect(FINANCE_WORKER_SOCKET)
+
+            message = json.dumps(payload).encode("utf-8") + b"\n"
+            worker.sendall(message)
+
+            response = bytearray()
+
+            while b"\n" not in response:
+                chunk = worker.recv(65536)
+
+                if not chunk:
+                    raise ConnectionError("Finance worker closed the connection")
+
+                response.extend(chunk)
+
+                if len(response) > 7 * 1024 * 1024:
+                    raise ValueError("Finance worker response too large")
+
+            return json.loads(response.split(b"\n", 1)[0].decode("utf-8"))
+
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception("Finance worker communication failed")
+        return {
+            "status": "error",
+            "message": "Finance file service is currently unavailable"
+        }
+
+
+# Check whether the logged-in user can access Finance files
+def finance_access_required():
+    if "user_id" not in session:
+        return False, (jsonify({
+            "status": "error",
+            "message": "Authentication required"
+        }), 401)
+
+    if session.get("department_name") != "Finance" and session.get("role") != "it_admin":
+        return False, (jsonify({
+            "status": "error",
+            "message": "Access denied"
+        }), 403)
+
+    return True, None
+
+
+# List Finance department documents
+@app.route("/api/finance/files", methods=["GET"])
+def list_finance_files():
+    allowed, error = finance_access_required()
+
+    if not allowed:
+        return error
+
+    result = finance_worker_request({
+        "operation": "list"
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 503
+
+    return jsonify(result), 200
+
+
+# Download a Finance department document
+@app.route("/api/finance/files/<filename>", methods=["GET"])
+def download_finance_file(filename):
+    allowed, error = finance_access_required()
+
+    if not allowed:
+        return error
+
+    result = finance_worker_request({
+        "operation": "download",
+        "filename": filename
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 404
+
+    try:
+        file_data = base64.b64decode(result["content"], validate=True)
+
+        return send_file(
+            BytesIO(file_data),
+            as_attachment=True,
+            download_name=filename
+        )
+
+    except (ValueError, KeyError):
+        app.logger.exception("Invalid Finance file response")
+        return jsonify({
+            "status": "error",
+            "message": "Unable to process requested document"
+        }), 500
+
+
+# Upload a Finance department document
+@app.route("/api/finance/files", methods=["POST"])
+def upload_finance_file():
+    allowed, error = finance_access_required()
+
+    if not allowed:
+        return error
+
+    data = request.get_json(silent=True) or {}
+
+    filename = data.get("filename")
+    content = data.get("content")
+
+    if not filename or not content:
+        return jsonify({
+            "status": "error",
+            "message": "Filename and file content are required"
+        }), 400
+
+    if not isinstance(filename, str) or not isinstance(content, str):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid upload data"
+        }), 400
+
+    if len(content) > 7 * 1024 * 1024:
+        return jsonify({
+            "status": "error",
+            "message": "Upload exceeds the allowed size"
+        }), 413
+
+    result = finance_worker_request({
+        "operation": "upload",
+        "filename": filename,
+        "content": content
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 400
+
+    return jsonify(result), 201
+
+# ==========================================
+# OPERATIONS DEPARTMENT FILE WORKER
+# ==========================================
+
+OPERATIONS_WORKER_SOCKET = "/run/nexora-operations/worker.sock"
+
+
+# Communicate with the Operations department file worker
+def operations_worker_request(payload):
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as worker:
+            worker.settimeout(10)
+            worker.connect(OPERATIONS_WORKER_SOCKET)
+
+            message = json.dumps(payload).encode("utf-8") + b"\n"
+            worker.sendall(message)
+
+            response = bytearray()
+
+            while b"\n" not in response:
+                chunk = worker.recv(65536)
+
+                if not chunk:
+                    raise ConnectionError("Operations worker closed the connection")
+
+                response.extend(chunk)
+
+                if len(response) > 7 * 1024 * 1024:
+                    raise ValueError("Operations worker response too large")
+
+            return json.loads(response.split(b"\n", 1)[0].decode("utf-8"))
+
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception("Operations worker communication failed")
+        return {
+            "status": "error",
+            "message": "Operations file service is currently unavailable"
+        }
+
+
+# Check whether the logged-in user can access Operations files
+def operations_access_required():
+    if "user_id" not in session:
+        return False, (jsonify({
+            "status": "error",
+            "message": "Authentication required"
+        }), 401)
+
+    if session.get("department_name") != "Operations" and session.get("role") != "it_admin":
+        return False, (jsonify({
+            "status": "error",
+            "message": "Access denied"
+        }), 403)
+
+    return True, None
+
+
+# List Operations department documents
+@app.route("/api/operations/files", methods=["GET"])
+def list_operations_files():
+    allowed, error = operations_access_required()
+
+    if not allowed:
+        return error
+
+    result = operations_worker_request({
+        "operation": "list"
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 503
+
+    return jsonify(result), 200
+
+
+# Download an Operations department document
+@app.route("/api/operations/files/<filename>", methods=["GET"])
+def download_operations_file(filename):
+    allowed, error = operations_access_required()
+
+    if not allowed:
+        return error
+
+    result = operations_worker_request({
+        "operation": "download",
+        "filename": filename
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 404
+
+    try:
+        file_data = base64.b64decode(result["content"], validate=True)
+
+        return send_file(
+            BytesIO(file_data),
+            as_attachment=True,
+            download_name=filename
+        )
+
+    except (ValueError, KeyError):
+        app.logger.exception("Invalid Operations file response")
+        return jsonify({
+            "status": "error",
+            "message": "Unable to process requested document"
+        }), 500
+
+
+# Upload an Operations department document
+@app.route("/api/operations/files", methods=["POST"])
+def upload_operations_file():
+    allowed, error = operations_access_required()
+
+    if not allowed:
+        return error
+
+    data = request.get_json(silent=True) or {}
+
+    filename = data.get("filename")
+    content = data.get("content")
+
+    if not filename or not content:
+        return jsonify({
+            "status": "error",
+            "message": "Filename and file content are required"
+        }), 400
+
+    if not isinstance(filename, str) or not isinstance(content, str):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid upload data"
+        }), 400
+
+    if len(content) > 7 * 1024 * 1024:
+        return jsonify({
+            "status": "error",
+            "message": "Upload exceeds the allowed size"
+        }), 413
+
+    result = operations_worker_request({
+        "operation": "upload",
+        "filename": filename,
+        "content": content
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 400
+
+    return jsonify(result), 201
+MANAGEMENT_WORKER_SOCKET = "/run/nexora-management/worker.sock"
+
+
+# Communicate with the Management department file worker
+def management_worker_request(payload):
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as worker:
+            worker.settimeout(10)
+            worker.connect(MANAGEMENT_WORKER_SOCKET)
+
+            message = json.dumps(payload).encode("utf-8") + b"\n"
+            worker.sendall(message)
+
+            response = bytearray()
+
+            while b"\n" not in response:
+                chunk = worker.recv(65536)
+
+                if not chunk:
+                    raise ConnectionError("Management worker closed the connection")
+
+                response.extend(chunk)
+
+                if len(response) > 7 * 1024 * 1024:
+                    raise ValueError("Management worker response too large")
+
+            return json.loads(response.split(b"\n", 1)[0].decode("utf-8"))
+
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception("Management worker communication failed")
+        return {
+            "status": "error",
+            "message": "Management file service is currently unavailable"
+        }
+
+
+# Check whether the logged-in user can access Management files
+def management_access_required():
+    if "user_id" not in session:
+        return False, (jsonify({
+            "status": "error",
+            "message": "Authentication required"
+        }), 401)
+
+    if session.get("department_name") != "Management" and session.get("role") != "it_admin":
+        return False, (jsonify({
+            "status": "error",
+            "message": "Access denied"
+        }), 403)
+
+    return True, None
+
+
+# List Management department documents
+@app.route("/api/management/files", methods=["GET"])
+def list_management_files():
+    allowed, error = management_access_required()
+
+    if not allowed:
+        return error
+
+    result = management_worker_request({
+        "operation": "list"
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 503
+
+    return jsonify(result), 200
+
+
+# Download an Management department document
+@app.route("/api/management/files/<filename>", methods=["GET"])
+def download_management_file(filename):
+    allowed, error = management_access_required()
+
+    if not allowed:
+        return error
+
+    result = management_worker_request({
+        "operation": "download",
+        "filename": filename
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 404
+
+    try:
+        file_data = base64.b64decode(result["content"], validate=True)
+
+        return send_file(
+            BytesIO(file_data),
+            as_attachment=True,
+            download_name=filename
+        )
+
+    except (ValueError, KeyError):
+        app.logger.exception("Invalid Management file response")
+        return jsonify({
+            "status": "error",
+            "message": "Unable to process requested document"
+        }), 500
+
+
+# Upload an Management department document
+@app.route("/api/management/files", methods=["POST"])
+def upload_management_file():
+    allowed, error = management_access_required()
+
+    if not allowed:
+        return error
+
+    data = request.get_json(silent=True) or {}
+
+    filename = data.get("filename")
+    content = data.get("content")
+
+    if not filename or not content:
+        return jsonify({
+            "status": "error",
+            "message": "Filename and file content are required"
+        }), 400
+
+    if not isinstance(filename, str) or not isinstance(content, str):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid upload data"
+        }), 400
+
+    if len(content) > 7 * 1024 * 1024:
+        return jsonify({
+            "status": "error",
+            "message": "Upload exceeds the allowed size"
+        }), 413
+
+    result = management_worker_request({
+        "operation": "upload",
+        "filename": filename,
+        "content": content
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 400
+
+    return jsonify(result), 201
+IT_WORKER_SOCKET = "/run/nexora-it/worker.sock"
+
+
+# Communicate with the IT department file worker
+def it_worker_request(payload):
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as worker:
+            worker.settimeout(10)
+            worker.connect(IT_WORKER_SOCKET)
+
+            message = json.dumps(payload).encode("utf-8") + b"\n"
+            worker.sendall(message)
+
+            response = bytearray()
+
+            while b"\n" not in response:
+                chunk = worker.recv(65536)
+
+                if not chunk:
+                    raise ConnectionError("IT worker closed the connection")
+
+                response.extend(chunk)
+
+                if len(response) > 7 * 1024 * 1024:
+                    raise ValueError("IT worker response too large")
+
+            return json.loads(response.split(b"\n", 1)[0].decode("utf-8"))
+
+    except (OSError, ValueError, json.JSONDecodeError):
+        app.logger.exception("IT worker communication failed")
+        return {
+            "status": "error",
+            "message": "IT file service is currently unavailable"
+        }
+
+
+# Check whether the logged-in user can access IT files
+def it_access_required():
+    if "user_id" not in session:
+        return False, (jsonify({
+            "status": "error",
+            "message": "Authentication required"
+        }), 401)
+
+    if session.get("department_name") != "IT" and session.get("role") != "it_admin":
+        return False, (jsonify({
+            "status": "error",
+            "message": "Access denied"
+        }), 403)
+
+    return True, None
+
+
+# List IT department documents
+@app.route("/api/it/files", methods=["GET"])
+def list_it_files():
+    allowed, error = it_access_required()
+
+    if not allowed:
+        return error
+
+    result = it_worker_request({
+        "operation": "list"
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 503
+
+    return jsonify(result), 200
+
+
+# Download an IT department document
+@app.route("/api/it/files/<filename>", methods=["GET"])
+def download_it_file(filename):
+    allowed, error = it_access_required()
+
+    if not allowed:
+        return error
+
+    result = it_worker_request({
+        "operation": "download",
+        "filename": filename
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 404
+
+    try:
+        file_data = base64.b64decode(result["content"], validate=True)
+
+        return send_file(
+            BytesIO(file_data),
+            as_attachment=True,
+            download_name=filename
+        )
+
+    except (ValueError, KeyError):
+        app.logger.exception("Invalid IT file response")
+        return jsonify({
+            "status": "error",
+            "message": "Unable to process requested document"
+        }), 500
+
+
+# Upload an IT department document
+@app.route("/api/it/files", methods=["POST"])
+def upload_it_file():
+    allowed, error = it_access_required()
+
+    if not allowed:
+        return error
+
+    data = request.get_json(silent=True) or {}
+
+    filename = data.get("filename")
+    content = data.get("content")
+
+    if not filename or not content:
+        return jsonify({
+            "status": "error",
+            "message": "Filename and file content are required"
+        }), 400
+
+    if not isinstance(filename, str) or not isinstance(content, str):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid upload data"
+        }), 400
+
+    if len(content) > 7 * 1024 * 1024:
+        return jsonify({
+            "status": "error",
+            "message": "Upload exceeds the allowed size"
+        }), 413
+
+    result = it_worker_request({
+        "operation": "upload",
+        "filename": filename,
+        "content": content
+    })
+
+    if result.get("status") != "success":
+        return jsonify(result), 400
+
+    return jsonify(result), 201
 # Main welcome endpoint
 # Main homepage
 @app.route("/")
@@ -80,6 +805,15 @@ def dashboard():
         return redirect(url_for("home"))
 
     return render_template("dashboard.html")
+
+# Employee document management page
+@app.route("/documents")
+def documents():
+    if "user_id" not in session:
+        return redirect(url_for("home"))
+
+    return render_template("documents.html")
+
 # Application health check
 @app.route("/api/health")
 def health():
@@ -146,7 +880,7 @@ def login():
         session["role"] = user["role"]
         session["employee_id"] = user["employee_id"]
         session["department_id"] = user["department_id"]
-
+        session["department_name"] = user["department_name"]
         return jsonify({
             "status": "success",
             "message": "Login successful",

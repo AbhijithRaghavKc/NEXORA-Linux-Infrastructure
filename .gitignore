@@ -32,3 +32,8 @@ venv/
 
 # Git
 .git/
+
+# Python cache and temporary backups
+__pycache__/
+*.py[cod]
+app.py.before_*
