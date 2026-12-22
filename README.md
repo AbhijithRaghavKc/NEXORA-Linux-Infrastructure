@@ -46,7 +46,7 @@ The lab uses representative Linux accounts rather than creating all 100 employee
 | 3 | Storage Management | Complete |
 | 4 | Networking and SSH Administration | Complete |
 | 5 | Enterprise Web Infrastructure | Complete |
-| 6 | Security Hardening | In Progress |
+| 6 | Security Hardening | Core controls complete; SELinux deferred |
 | 7 | Logging, Auditing and Monitoring | Planned |
 | 8 | Bash and Cron Automation | Planned |
 | 9 | Backup and Recovery | Planned |
@@ -61,6 +61,7 @@ Detailed implementation notes and verification results are maintained in the doc
 - [Phase 3 – Storage Management](documentation/phase-3-storage-management.md)
 - [Phase 4 – Networking and SSH Administration](documentation/phase-4-networking-ssh-administration.md)
 - [Phase 5 – Enterprise Web Infrastructure](documentation/phase-5-enterprise-web-infrastructure.md)
+- [Phase 6 – Security Hardening](documentation/phase-6-security-hardening.md)
 
 ## Phase 1 – Infrastructure Design
 
@@ -132,3 +133,13 @@ Detailed implementation notes and verification results are maintained in the doc
 ## Disclaimer
 
 NEXORA is an independently developed educational portfolio project. It simulates enterprise infrastructure in a controlled virtual environment and is not a production deployment.
+
+## Phase 6 – Security Hardening
+
+- Hardened SSH authentication and disabled root login.
+- Restricted selected firewall services to the VirtualBox host-only network.
+- Removed unnecessary broad firewall access.
+- Configured persistent audit rules for identity, SSH and systemd changes.
+- Tested audit event detection.
+- Verified NEXORA services, firewall and audit service.
+- Documented SELinux activation failure and recovery; SELinux remains disabled.
