@@ -57,6 +57,7 @@ The lab uses representative Linux accounts rather than creating all 100 employee
 
 Detailed implementation notes and verification results are maintained in the documentation directory.
 
+- [System Architecture](documentation/architecture.md)
 - [Phase 2 – User, Group and Access Management](documentation/phase-2-user-group-access-management.md)
 - [Phase 3 – Storage Management](documentation/phase-3-storage-management.md)
 - [Phase 4 – Networking and SSH Administration](documentation/phase-4-networking-ssh-administration.md)
