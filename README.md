@@ -8,19 +8,44 @@ It simulates the IT infrastructure of a fictional organisation, Nexora Technolog
 
 The project demonstrates practical Linux system administration, infrastructure management, security, monitoring, automation, backup and recovery, and incident troubleshooting.
 
+## Key Features
+
+- Five-department document management portal with upload and download functionality.
+- Dedicated Linux worker accounts and IPC groups for departmental isolation.
+- Unix domain socket communication between Flask and departmental workers.
+- Department-based access controls and IT Admin department switching.
+- SSH hardening, firewall restrictions and persistent audit rules.
+- Nagios Core monitoring for nine NEXORA services.
+- System logging, audit investigation and log rotation.
+- Bash scripts for service health checks, disk monitoring and system reports.
+- Cron-based scheduled automation.
+- Protected automated backups with SHA-256 integrity verification.
+- Tested database and application file recovery.
+- Incident troubleshooting and service recovery exercises.
+
+## System Architecture
+
+[View the NEXORA System Architecture](documentation/architecture.md)
+
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | AlmaLinux 9 | Server operating system |
 | Bash | Administrative automation |
-| Apache / Nginx | Web services |
+| Nginx | Web services |
 | Flask / Gunicorn | Web application |
 | MySQL | Database management |
 | Nagios Core | Infrastructure monitoring |
+| systemd  | Service management |
+| Unix Domain Sockets  | Inter-process communication |
+| Auditd  | Security auditing |
+| Journald / rsyslog  | System logging |
+| Cron  | Scheduled automation |
+| SHA-256  | Backup integrity verification |
 | SSH | Remote administration |
 | Firewalld | Firewall management |
-| SELinux | Security |
+| SELinux (deferred) | Security hardening not enabled |
 | ACL | Access control |
 | Git | Version control |
 
@@ -117,16 +142,15 @@ Detailed implementation notes and verification results are maintained in the doc
 - Tested departmental isolation and document operations.
 - Committed and pushed the implementation to GitHub.
 
-## Planned Corporate Scenarios
+## Incident Management and Troubleshooting
 
-- Web server failures.
-- Disk-space exhaustion.
-- SSH access problems.
-- Database failures.
-- Permission errors.
-- High CPU utilisation.
-- Backup and recovery failures.
-- Log investigation and troubleshooting.
+Five practical incident scenarios were simulated, investigated and resolved:
+
+- **HR worker failure:** Diagnosed a stopped systemd worker and restored its service and socket.
+- **Nginx failure:** Investigated web server downtime, restarted Nginx and verified HTTP availability.
+- **Permission failure:** Investigated a file access denial and corrected file ownership.
+- **Disk usage investigation:** Analysed filesystem utilisation and identified storage status.
+- **Network connectivity:** Inspected listening ports and verified local web connectivity.
 
 ## Project Environment
 
@@ -148,3 +172,42 @@ NEXORA is an independently developed educational portfolio project. It simulates
 - Tested audit event detection.
 - Verified NEXORA services, firewall and audit service.
 - Documented SELinux activation failure and recovery; SELinux remains disabled.
+
+## Phase 7 – Logging, Auditing and Monitoring
+
+- Configured system logging with journald and rsyslog.
+- Configured log rotation.
+- Implemented persistent audit monitoring with auditd.
+- Installed and configured Nagios Core.
+- Created custom monitoring checks for nine NEXORA services.
+- Validated monitoring configuration and service states.
+
+## Phase 8 – Bash and Cron Automation
+
+- Developed service health-check scripts.
+- Created disk usage monitoring scripts with warning and critical thresholds.
+- Automated system health report generation.
+- Configured scheduled tasks using cron.
+- Verified script execution and service health logging.
+
+## Phase 9 – Backup and Recovery
+
+- Developed automated database and application backup scripts.
+- Created protected backup storage.
+- Implemented SHA-256 checksum verification.
+- Configured daily backup scheduling and seven-day retention.
+- Tested database restoration and application file recovery.
+
+## Phase 10 – Incident Management
+
+- Simulated and resolved five infrastructure incidents.
+- Investigated worker and web server failures.
+- Troubleshot file permission errors.
+- Analysed disk utilisation and network connectivity.
+- Documented diagnosis, recovery and verification procedures.
+
+## Phase 11 – Documentation and Portfolio
+
+- Created system architecture documentation.
+- Updated the GitHub project README.
+- Consolidated implementation and verification records.
