@@ -23,6 +23,29 @@ The project demonstrates practical Linux system administration, infrastructure m
 - Tested database and application file recovery.
 - Incident troubleshooting and service recovery exercises.
 
+## Project Screenshots
+
+### NEXORA Dashboard
+![NEXORA Dashboard](screenshots/01-nexora-dashboard.png)
+
+### Department Document Management
+![HR Document Management](screenshots/02-hr-document-management.png)
+
+### Department Selection
+![Department Selection](screenshots/03-department-selection.png)
+
+### Finance Department Switching
+![Finance Department](screenshots/04-finance-department-switching.png)
+
+### Infrastructure Monitoring – Nagios
+![Nagios Monitoring](screenshots/05-nexora-nagios-monitoring.png)
+
+### Linux Services and Unix Domain Sockets
+![NEXORA Services and Sockets](screenshots/06-nexora-services-and-sockets.png)
+
+### Backup Verification
+![Backup Verification](screenshots/07-nexora-backup-verification.png)
+
 ## System Architecture
 
 [View the NEXORA System Architecture](documentation/architecture.md)
