@@ -49,7 +49,7 @@ The lab uses representative Linux accounts rather than creating all 100 employee
 | 6 | Security Hardening | Core controls complete; SELinux deferred |
 | 7 | Logging, Auditing and Monitoring | Complete |
 | 8 | Bash and Cron Automation | Complete |
-| 9 | Backup and Recovery | Planned |
+| 9 | Backup and Recovery | Complete |
 | 10 | Incident Management and Troubleshooting | Planned |
 | 11 | Documentation and Portfolio | In Progress |
 
@@ -64,6 +64,7 @@ Detailed implementation notes and verification results are maintained in the doc
 - [Phase 6 – Security Hardening](documentation/phase-6-security-hardening.md)
 - [Phase 7 – Logging, Auditing and Monitoring](documentation/phase-7-logging-auditing-monitoring.md)
 - [Phase 8 – Bash and Cron Automation](documentation/phase-8-bash-cron-automation.md)
+- [Phase 9 – Backup and Recovery](documentation/phase-9-backup-recovery.md)
 
 ## Phase 1 – Infrastructure Design
 
