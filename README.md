@@ -47,7 +47,7 @@ The lab uses representative Linux accounts rather than creating all 100 employee
 | 4 | Networking and SSH Administration | Complete |
 | 5 | Enterprise Web Infrastructure | Complete |
 | 6 | Security Hardening | Core controls complete; SELinux deferred |
-| 7 | Logging, Auditing and Monitoring | Planned |
+| 7 | Logging, Auditing and Monitoring | Complete |
 | 8 | Bash and Cron Automation | Planned |
 | 9 | Backup and Recovery | Planned |
 | 10 | Incident Management and Troubleshooting | Planned |
@@ -62,6 +62,7 @@ Detailed implementation notes and verification results are maintained in the doc
 - [Phase 4 – Networking and SSH Administration](documentation/phase-4-networking-ssh-administration.md)
 - [Phase 5 – Enterprise Web Infrastructure](documentation/phase-5-enterprise-web-infrastructure.md)
 - [Phase 6 – Security Hardening](documentation/phase-6-security-hardening.md)
+- [Phase 7 – Logging, Auditing and Monitoring](documentation/phase-7-logging-auditing-monitoring.md)
 
 ## Phase 1 – Infrastructure Design
 
